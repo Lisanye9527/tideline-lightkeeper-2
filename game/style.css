@@ -1,0 +1,30 @@
+/* 潮线守灯人 —— 页面骨架：深色海夜底，画布居中，说明文字与游戏同色。 */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #101a24;
+  color: #e8e0cc;
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+#wrap {
+  width: 1280px;
+  max-width: 100vw;
+  margin: 0 auto;
+  padding: 12px 0 24px;
+}
+#game {
+  display: block;
+  width: 1280px;
+  max-width: 100%;
+  height: auto;
+  background: #28444e;
+  border: 2px solid #f2a541;
+  border-radius: 6px;
+  cursor: crosshair;
+}
+#help {
+  margin: 10px 4px 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #c9d4d6;
+}
