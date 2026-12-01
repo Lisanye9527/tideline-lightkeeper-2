@@ -42,7 +42,10 @@ function stageCover(game) {
 
 function stageGather(game) {
   game.time = 20;
-  const pile = game.world.piles[0];
+  let pile = game.world.piles[0];
+  for (const p of game.world.piles) {
+    if (Math.hypot(p.x - 960, p.y - 640) < Math.hypot(pile.x - 960, pile.y - 640)) pile = p;
+  }
   game.player.x = pile.x + 44;
   game.player.y = pile.y + 20;
   game.player.facing = Math.atan2(pile.y - game.player.y, pile.x - game.player.x);
@@ -98,5 +101,7 @@ export function stageShot(name, game) {
   else if (name === 'build') stageBuild(game);
   else if (name === 'crisis') stageCrisis(game);
   else stageCover(game);
+  game.build.message = '';
+  game.build.messageLife = 0;
   game.phase = game.time % 180 < 110 ? 'day' : game.time % 180 < 130 ? 'dusk' : 'night';
 }

@@ -248,6 +248,11 @@ function drawCrabs(ctx, horde) {
 
 function drawPlayer(ctx, game) {
   const p = game.player;
+  const halo = ctx.createRadialGradient(p.x, p.y, 6, p.x, p.y, 70);
+  halo.addColorStop(0, 'rgba(255, 201, 94, 0.30)');
+  halo.addColorStop(1, 'rgba(255, 201, 94, 0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(p.x, p.y, 70, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 14, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#2e4a5a';
@@ -300,12 +305,20 @@ function drawGhost(ctx, game, camX, camY) {
   void camX; void camY;
 }
 
+let nightCanvas = null;
+
 function drawNightLight(ctx, game, camX, camY) {
+  if (!nightCanvas) {
+    nightCanvas = document.createElement('canvas');
+    nightCanvas.width = VIEW_WIDTH;
+    nightCanvas.height = VIEW_HEIGHT;
+  }
+  const nctx = nightCanvas.getContext('2d');
+  nctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
   const veil = game.phase === 'night' ? 0.52 : 0.28;
-  ctx.fillStyle = `rgba(10, 18, 38, ${veil})`;
-  ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
-  ctx.save();
-  ctx.globalCompositeOperation = 'destination-out';
+  nctx.fillStyle = `rgba(10, 18, 38, ${veil})`;
+  nctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+  nctx.globalCompositeOperation = 'destination-out';
   const lights = [{ x: game.player.x, y: game.player.y, r: 170 }];
   if (game.world.beacon.repaired) lights.push({ x: game.world.beacon.x, y: game.world.beacon.y - 38, r: 260 });
   lights.push({ x: game.world.campfire.x, y: game.world.campfire.y, r: 150 });
@@ -313,13 +326,14 @@ function drawNightLight(ctx, game, camX, camY) {
     if (s.kind === 'brazier') lights.push({ x: s.x, y: s.y, r: s.light });
   }
   for (const l of lights) {
-    const g = ctx.createRadialGradient(l.x - camX, l.y - camY, 10, l.x - camX, l.y - camY, l.r);
+    const g = nctx.createRadialGradient(l.x - camX, l.y - camY, 10, l.x - camX, l.y - camY, l.r);
     g.addColorStop(0, 'rgba(0,0,0,0.95)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(l.x - camX, l.y - camY, l.r, 0, Math.PI * 2); ctx.fill();
+    nctx.fillStyle = g;
+    nctx.beginPath(); nctx.arc(l.x - camX, l.y - camY, l.r, 0, Math.PI * 2); nctx.fill();
   }
-  ctx.restore();
+  nctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(nightCanvas, 0, 0);
   if (game.survival.hp <= 30 && !game.over) {
     ctx.strokeStyle = 'rgba(200, 40, 30, 0.55)';
     ctx.lineWidth = 14;
@@ -365,8 +379,8 @@ function drawHud(ctx, game) {
   const total = Math.floor(game.time);
   ctx.fillText(`时间 ${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')} / 6:00`, clockX + 12, 34);
   ctx.fillStyle = world.beacon.repaired ? '#8fe08f' : '#ffb26b';
-  ctx.font = '13px sans-serif';
-  ctx.fillText(world.beacon.repaired ? '信标已修好 · 活到第二个黎明' : '目标：修好信标（12 木），活到第二个黎明', clockX + 12, 54);
+  ctx.font = '12px sans-serif';
+  ctx.fillText(world.beacon.repaired ? '信标已修好 · 活到第二个黎明' : '目标：修信标（12 木），活到第二黎明', clockX + 12, 54);
   const slotY = VIEW_HEIGHT - 64;
   for (let i = 0; i < INVENTORY_SLOTS; i += 1) {
     const x = 12 + i * 56;

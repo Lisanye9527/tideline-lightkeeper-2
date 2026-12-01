@@ -255,6 +255,11 @@ function loop(now) {
 if (game.shotMode) {
   stageShot(shotName, game);
   game.started = true;
+  document.body.style.overflow = 'hidden';
+  const wrap = document.getElementById('wrap');
+  if (wrap) wrap.style.padding = '0';
+  const help = document.getElementById('help');
+  if (help) help.style.display = 'none';
   drawGame(ctx, game);
 }
 requestAnimationFrame(loop);
